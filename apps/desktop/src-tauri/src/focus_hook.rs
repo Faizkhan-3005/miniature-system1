@@ -28,6 +28,13 @@ pub fn is_lock_active() -> bool {
 }
 
 #[cfg(target_os = "windows")]
+use windows::Win32::System::Threading::{
+    OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_FORMAT, PROCESS_QUERY_LIMITED_INFORMATION,
+};
+#[cfg(target_os = "windows")]
+use windows::core::PWSTR;
+
+#[cfg(target_os = "windows")]
 pub unsafe extern "system" fn win_event_proc(
     _h_win_event_hook: HWINEVENTHOOK,
     _event: u32,
@@ -49,16 +56,32 @@ pub unsafe extern "system" fn win_event_proc(
     let mut process_id: u32 = 0;
     GetWindowThreadProcessId(hwnd, Some(&mut process_id));
 
-    // Check if foreground app is in whitelist, otherwise gently minimize
-    // and fire a Tauri notification event to the UI
-    let allowed = ALLOWED_PROCESSES.lock().unwrap();
-    let is_whitelisted = allowed.iter().any(|app| {
-        // Match against running process names
-        true // Example logic placeholder for validation
-    });
+    if process_id == 0 {
+        return;
+    }
+
+    let mut is_whitelisted = false;
+    if let Ok(process_handle) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process_id) {
+        let mut buffer = [0u16; 1024];
+        let mut size = buffer.len() as u32;
+
+        if QueryFullProcessImageNameW(
+            process_handle,
+            PROCESS_NAME_FORMAT(0),
+            PWSTR(buffer.as_mut_ptr()),
+            &mut size,
+        ).is_ok() {
+            let full_path = String::from_utf16_lossy(&buffer[..size as usize]).to_lowercase();
+            let allowed = ALLOWED_PROCESSES.lock().unwrap();
+
+            is_whitelisted = allowed.is_empty() || allowed.iter().any(|app| {
+                full_path.ends_with(&app.to_lowercase())
+            });
+        }
+    }
 
     if !is_whitelisted {
-        // Soft mode: minimize window and trigger gentle reminder
+        // Soft mode: minimize non-whitelisted window gently
         let _ = ShowWindow(hwnd, SW_MINIMIZE);
     }
 }
