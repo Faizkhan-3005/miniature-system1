@@ -65,7 +65,12 @@ const NOTE_COLORS: Record<string, { bg: string; border: string; text: string; he
 };
 
 export default function WebDashboard() {
+  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<'canvas' | 'workflow' | 'reminders' | 'sharing'>('canvas');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [activeWorkspace, setActiveWorkspace] = useState<Workspace>({
     id: 'ws-101',
     name: 'Main Focus & Strategy',
@@ -360,7 +365,9 @@ export default function WebDashboard() {
 
                       <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-2 text-[10px] font-semibold opacity-70">
                         <span>by {note.updated_by_name || 'Member'}</span>
-                        <span>{new Date(note.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span suppressHydrationWarning>
+                          {mounted ? new Date(note.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently'}
+                        </span>
                       </div>
                     </div>
                   );
