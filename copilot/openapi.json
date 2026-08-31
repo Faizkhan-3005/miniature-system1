@@ -1,0 +1,100 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sticky Notes & ADHD Flow Tracker Copilot Plugin",
+    "description": "Microsoft 365 Copilot Declarative Plugin for querying and creating workspace sticky notes and monitoring focus state.",
+    "version": "2.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://<project-ref>.functions.supabase.co"
+    }
+  ],
+  "paths": {
+    "/copilot-notes": {
+      "get": {
+        "summary": "Get sticky notes for an active workspace",
+        "description": "Retrieves all sticky notes belonging to the specified workspace.",
+        "operationId": "getWorkspaceNotes",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the workspace"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of sticky notes in workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "title": { "type": "string" },
+                          "content": { "type": "string" },
+                          "color": { "type": "string" },
+                          "is_pinned": { "type": "boolean" },
+                          "updated_at": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new sticky note in a workspace",
+        "description": "Creates a note within the specified workspace from Copilot conversation context.",
+        "operationId": "createWorkspaceNote",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The UUID of the workspace"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title"],
+                "properties": {
+                  "title": { "type": "string" },
+                  "content": { "type": "string" },
+                  "color": { "type": "string", "default": "yellow" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Note created successfully"
+          }
+        }
+      }
+    }
+  }
+}
