@@ -1,5 +1,5 @@
-import { supabase } from '../supabase';
-import { Database } from '@adhd-flow/types';
+import { supabase } from './supabase';
+import { Database } from '../../../../packages/types/src/database';
 
 export type StickyNote = Database['public']['Tables']['sticky_notes']['Row'];
 
