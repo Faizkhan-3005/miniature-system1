@@ -205,8 +205,24 @@ export default function WebDashboard() {
     );
   };
 
+  if (!mounted) {
+    return (
+      <div className="flex h-screen flex-col bg-[#080c14] text-slate-100 items-center justify-center">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 shadow-lg shadow-indigo-500/20 animate-pulse">
+            <StickyNote className="h-5 w-5 text-white" />
+          </div>
+          <span className="text-sm font-semibold tracking-wider text-slate-300">Loading FlowSticky...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-screen flex-col bg-[#080c14] text-slate-100">
+    <div
+      className="flex h-screen flex-col bg-[#080c14] text-slate-100"
+      suppressHydrationWarning
+    >
       {/* Top Navigation Header */}
       <header className="glass-panel flex items-center justify-between border-b border-slate-800/80 px-6 py-3.5">
         <div className="flex items-center gap-3">
